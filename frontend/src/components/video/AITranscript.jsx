@@ -4,8 +4,26 @@ import { useTranslation } from "react-i18next";
 /*
   AITranscript Component
 */
-const AITranscript = ({ captions, currentTime, activeCaptionRef, containerRef, onTranscriptClick, formatTime }) => {
+const AITranscript = ({
+  captions,
+  currentTime,
+  activeCaptionRef,
+  containerRef,
+  onTranscriptClick,
+  formatTime,
+}) => {
   const { t } = useTranslation();
+  const sortedCaptions = [...(captions || [])]
+    .filter(
+      (caption) =>
+        caption &&
+        Number.isFinite(caption.start) &&
+        caption.start >= 0 &&
+        Number.isFinite(caption.end) &&
+        caption.end > caption.start,
+    )
+    .sort((a, b) => a.start - b.start);
+
   return (
     <div
       ref={containerRef}
@@ -17,20 +35,23 @@ const AITranscript = ({ captions, currentTime, activeCaptionRef, containerRef, o
           {t("learning.transcript")}
         </h2>
       </div>
-      <div
-        className="px-6 py-4 space-y-4 scroll-smooth"
-      >
-        {captions.length > 0 ? (
-          captions.map((caption, index) => {
-            const isActive = currentTime >= caption.start && currentTime <= caption.end;
+      <div className="px-6 py-4 space-y-4 scroll-smooth">
+        {sortedCaptions.length > 0 ? (
+          sortedCaptions.map((caption, index) => {
+            const isActive =
+              currentTime >= caption.start &&
+              (currentTime < caption.end ||
+                (index === sortedCaptions.length - 1 &&
+                  currentTime === caption.end));
             return (
               <div
                 key={index}
                 ref={isActive ? activeCaptionRef : null}
-                className={`py-3 border-l-4 pl-4 rounded-r cursor-pointer transition-all ${isActive
+                className={`py-3 border-l-4 pl-4 rounded-r cursor-pointer transition-all ${
+                  isActive
                     ? "border-blue-500 bg-transcript-bg border-border"
                     : "border-transparent bg-card hover:bg-color-transcript-bg hover:border-border"
-                  }`}
+                }`}
                 onClick={() => onTranscriptClick(caption.start)}
               >
                 <div className="text-xs font-medium mb-1 text-muted">
